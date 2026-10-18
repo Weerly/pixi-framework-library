@@ -27,8 +27,11 @@ export function sceneContainer(args: SceneContent): Function {
  * @param {GameModuleContent} args - The game module content to be assigned to the target class.
  * @return {Function} Returns a decorator function that processes the target class.
  */
-export function Module<M>(args: GameModuleContent): Function {
+export function PxModule<M, T extends GameModuleContent>(args: T):  (target: Type<M>) => void {
     return (_target: Type<M>) => {
+        if (args?.providers?.some(provider => provider === undefined || provider === null)) {
+            throw new Error(`PxModule configuration error: "providers" array contains undefined or null value(s).`);
+        }
         MetadataProvider.setGameModuleContent(_target, args);
     }
 }

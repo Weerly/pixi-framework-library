@@ -15,9 +15,9 @@ let App: Application<Renderer> = new Application();
  * Retrieves the current application instance.
  *
  * @function getApplication
- * @returns {Object} The application instance represented by `App`.
+ * @returns {Application<Renderer>} The application instance represented by `App`.
  */
-const getApplication = () => {
+const getApplication = (): Application<Renderer> => {
     return App
 }
 
@@ -45,6 +45,6 @@ export const initApplication = async (config:  Partial<ApplicationOptions>): Pro
  * providing a simplified interface for accessing the application instance.
  *
  * @function
- * @returns {Object} The application instance.
+ * @returns {Application<Renderer>} The application instance.
  */
-export const application = () => getApplication();
+export const application = (): Application<Renderer> => getApplication();

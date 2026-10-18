@@ -1,4 +1,6 @@
 import {GameModuleContent, SceneContent} from "./decorators.ts";
+import {Application, IRenderLayer} from "pixi.js";
+import type {ContainerChild} from "pixi.js/lib/scene/container/Container";
 
 export type Token = string;
 
@@ -27,4 +29,10 @@ export declare interface Type<T> extends Function {
 export interface SceneMapper<T> {
     sceneName: string;
     scene: Type<T>;
+}
+
+export abstract class IAppService {
+    abstract get app(): Application;
+    abstract initialize(app: Application): void;
+    abstract addOnStage<U extends (ContainerChild | IRenderLayer)[]>(...children: U): void;
 }

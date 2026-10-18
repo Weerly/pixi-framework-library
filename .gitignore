@@ -1,3 +1,7 @@
 .idea
 dist*
+dev_dist*
 node_modules
+coverage
+*.zip
+**/**/*.js

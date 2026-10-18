@@ -1,7 +1,8 @@
 import {GameScene} from "../types/scene.types";
-import {ClearScene, SceneLoader} from "./scene-loader";
+import {SceneLoader} from "./scene-loader";
 import {SceneMapper, Type} from "../types/general.ts";
-import {GetGameNavigatorMediator} from "./state-mediator.ts";
+import {EmitListener, GetGameNavigatorMediator} from "./state-mediator.ts";
+import {ClearScene} from "../helpers/scene-utilities.ts";
 
 
 
@@ -59,7 +60,7 @@ export class SceneMapperModule {
      * @return {Type<GameScene>} The scene that matches the given name, if found.
      * @throws {Error} If the scene with the specified name is not found.
      */
-    lookingForScene(name: string): Type<GameScene> {
+    private lookingForScene(name: string): Type<GameScene> {
         const scene = this.sceneMapper
             .find((scene) => scene.sceneName === name);
         if (!scene) {
@@ -69,13 +70,28 @@ export class SceneMapperModule {
         }
     }
 
-    getNavigationListener() {
+    /**
+     * Navigates to the specified scene by clearing the current scene and loading the new one.
+     *
+     * @param {string} sceneName - The name of the scene to navigate to.
+     * @return {void} This method does not return a value.
+     */
+    private navigateToScene(sceneName: string): void {
+        ClearScene();
+        const scene = this.lookingForScene(sceneName);
+        SceneLoader(scene).then(() => {});
+    }
+
+    /**
+     * Retrieves the navigation listener responsible for handling scene navigation.
+     *
+     * @return {EmitListener<string>} An object containing the `sceneNavigation` method
+     * that clears the current scene, looks up the requested scene by name, and
+     * loads the identified scene.
+     */
+    private getNavigationListener(): EmitListener<string> {
         return {
-            sceneNavigation: (sceneName: string)=> {
-                ClearScene();
-                const scene = this.lookingForScene(sceneName);
-                SceneLoader(scene).then(() => {});
-            }
+            sceneNavigation: this.navigateToScene.bind(this)
         }
     }
 }

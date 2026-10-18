@@ -31,7 +31,7 @@ const KeyMappings = {
  * @param {EventCallBack} handler - The callback function to execute if the key event matches any key code in the list.
  * @return {void} This method does not return a value.
  */
-function handleKey(key: KeyboardEvent, keyCodes: string[], handler: EventCallBack) {
+function handleKey(key: KeyboardEvent, keyCodes: string[], handler: EventCallBack): void {
     if (keyCodes.includes(key.key)) {
         handler();
     }
