@@ -1,0 +1,43 @@
+{
+  "name": "@weerly_3/pixi-framework",
+  "version": "2.0.0-alpha.1",
+  "description": "pixi-js framework-like library to make JS game development more easier and quicker.",
+  "type": "module",
+  "main": "dist/index.js",
+  "module": "dist/index.mjs",
+  "types": "dist/index.d.ts",
+  "files": [
+    "*.{js,mjs,ts,map}",
+    "**"
+  ],
+  "bin": {
+    "pxf": "cli/index.cjs"
+  },
+  "engines": {
+    "node": "^14.20.0 || ^16.13.0 || >=18.10.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Weerly/pixi-framework-library.git"
+  },
+  "contributors": [
+    "weerly"
+  ],
+  "keywords": [
+    "pixiJS",
+    "pixi-framework",
+    "pixi-framework-cli",
+    "js-game-development"
+  ],
+  "dependencies": {
+    "pixi.js": "^8.5.2",
+    "typescript": "^5.6.3",
+    "vite": "^6.3.0"
+  },
+  "author": "weerly_3 (Mykhailo Chumak)",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/Weerly/pixi-framework-library/issues"
+  },
+  "homepage": "https://github.com/Weerly/pixi-framework-library/wiki/cli"
+}
