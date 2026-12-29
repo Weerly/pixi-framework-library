@@ -35,7 +35,7 @@ described in detail.
 |---|---|---|
 | 15 | CLI: wrong Vite config path, unused `GameModule`, `pxc`/`pxf` naming, debug logs, entry evaluated in Node. | [10](10-cli-build-tests.md) |
 | 16 | `tsup.config.ts` references non-existent `src/vite`. | [10](10-cli-build-tests.md) |
-| 17 | Jest vs Vitest mix; broken mock paths in `gameLoader.spec.ts`; broken import in `test-SceneWrapper.spec.ts`. | [10](10-cli-build-tests.md) |
+| 17 | Jest vs Vitest mix; old broken specs (`gameLoader.spec.ts`, `test-*.spec.ts` importing `..//mnt/data/...`) are excluded in `vitest.config.ts` and replaced by specs in `test/unit/`, but still live in the repository. | [10](10-cli-build-tests.md) |
 
 ## Recommended next steps
 

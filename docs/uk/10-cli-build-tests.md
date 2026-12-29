@@ -85,15 +85,36 @@ Inversify), `allowImportingTsExtensions` (імпорти з `.ts`), `noEmit` (е
 | Vitest | `vitest.config.ts` (`environment: node`, `globals`, alias `jest → vitest`) | Частина спеків імпортує `vitest`, інші спираються на глобальні змінні |
 | Jest | `jest.config.ts` (`ts-jest`, покриття v8) | `npm test` |
 
-Спек-файли в `test/` покривають: `application`, `decorators`, `metadata-provider`, `AnimationBuilder`,
-`FadeInBlackAnimationBuilder`, `ContainerManager`, `GameMediator`, `InjectorProvider`, `ModuleWrapper`,
-`SceneMapperModule`, `SceneWrapper`, а також `gameLoader_old.spec.ts` і `src/boot/gameLoader.spec.ts`.
+Актуальні спеки лежать у `test/unit/`:
+
+| Спек | Блок |
+|---|---|
+| `application.spec.ts` | `application()`, `initApplication()` |
+| `animations.spec.ts` | `FadeInBlackAnimationBuilder` |
+| `container-manager.spec.ts` | `ContainerManager` (справжній Inversify-контейнер) |
+| `game-loader.spec.ts` | `GameLoader`: валідація модуля, порядок ініціалізації |
+| `game-mediator.spec.ts` | `GameMediator`, `GetGameNavigatorMediator` |
+| `metadata-provider.spec.ts` | `MetadataProvider` |
+| `scene-loader.spec.ts` | `SceneLoader`: життєвий цикл сцени, тікер |
+| `scene-mapper.spec.ts` | `SceneMapperModule`, `NavigateToScene`, `ReloadScene` |
+
+Поруч у `test/` залишились `decorators.spec.ts`, `metadata-provider.spec.ts` і `test-InjectorProvider.spec.ts`
+(вони проходять). Старі спеки, що тестували неіснуюче API або мали биті шляхи (`test-*.spec.ts` для
+анімацій, `ContainerManager`, `GameMediator`, `ModuleWrapper`, `SceneMapperModule`, `SceneWrapper`, а також
+`application.spec.ts`, `gameLoader_old.spec.ts` і `src/boot/gameLoader.spec.ts`), лежать у репозиторії, але
+виключені в `test.exclude` у `vitest.config.ts`; біля кожного вказано файл, що його замінює.
+
+Відомі баги з [11](11-known-issues.md) позначено як `it.fails('#N: …')`: тест описує задуману поведінку й
+наразі «очікувано падає». Коли баг виправлять, такий тест стане червоним — тоді його треба перевести в `it`.
+
+Модулі зі станом на рівні модуля (`scene-mapper.ts`, `state-mediator.ts`, `application.ts`) тести
+імпортують заново через `vi.resetModules()` + `await import(...)`, щоб стан не перетікав між тестами.
+`tsc --noEmit -p .` перевіряє лише `src/`, тож типи спек у `test/` він не перевіряє.
 
 **Чому** переважно юніт-тести з `vi.mock`: кожен блок спілкується з Pixi/DOM/Inversify через невеликий
 фасад (`application()`, `InjectorProvider`, `ContainerManager`), тож ці фасади — природні точки для моків.
 
-**Нюанси:** `src/boot/gameLoader.spec.ts` мокає `'../src/boot/injector.ts'` і `'../src/boot/scene-mapper'`
-— шляхи відносно `test/`, а не `src/boot/`, тому моки не застосовуються; також там використано
-неоголошений `initializeGameModule`. `test/test-SceneWrapper.spec.ts` імпортує з некоректного абсолютного
-шляху (`..//mnt/data/pixi_extracted/boot/scene-loader`). Спеки, що імпортують `vitest`, падатимуть під
-`npm test` (Jest).
+**Нюанси:** виключений `src/boot/gameLoader.spec.ts` мокає `'../src/boot/injector.ts'` і
+`'../src/boot/scene-mapper'` — шляхи відносно `test/`, а не `src/boot/`, тому моки не застосовуються; також
+там використано неоголошений `initializeGameModule` (це одна з помилок `tsc`). Спеки, що імпортують
+`vitest`, падатимуть під `npm test` (Jest).

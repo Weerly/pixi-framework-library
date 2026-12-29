@@ -86,15 +86,36 @@ bundled through imports from `boot`). The root `package.json` uses Jest for `npm
 | Vitest | `vitest.config.ts` (`environment: node`, `globals`, alias `jest → vitest`) | Some specs import from `vitest`, others rely on globals |
 | Jest | `jest.config.ts` (`ts-jest`, v8 coverage) | `npm test` |
 
-Spec files in `test/` cover: `application`, `decorators`, `metadata-provider`, `AnimationBuilder`,
-`FadeInBlackAnimationBuilder`, `ContainerManager`, `GameMediator`, `InjectorProvider`, `ModuleWrapper`,
-`SceneMapperModule`, `SceneWrapper`, plus `gameLoader_old.spec.ts` and `src/boot/gameLoader.spec.ts`.
+Current specs live in `test/unit/`:
+
+| Spec | Block |
+|---|---|
+| `application.spec.ts` | `application()`, `initApplication()` |
+| `animations.spec.ts` | `FadeInBlackAnimationBuilder` |
+| `container-manager.spec.ts` | `ContainerManager` (real Inversify container) |
+| `game-loader.spec.ts` | `GameLoader`: module validation, initialization order |
+| `game-mediator.spec.ts` | `GameMediator`, `GetGameNavigatorMediator` |
+| `metadata-provider.spec.ts` | `MetadataProvider` |
+| `scene-loader.spec.ts` | `SceneLoader`: scene lifecycle, ticker |
+| `scene-mapper.spec.ts` | `SceneMapperModule`, `NavigateToScene`, `ReloadScene` |
+
+`decorators.spec.ts`, `metadata-provider.spec.ts` and `test-InjectorProvider.spec.ts` remain in `test/`
+(they pass). Old specs that tested a non-existent API or had broken paths (`test-*.spec.ts` for the
+animations, `ContainerManager`, `GameMediator`, `ModuleWrapper`, `SceneMapperModule`, `SceneWrapper`, plus
+`application.spec.ts`, `gameLoader_old.spec.ts` and `src/boot/gameLoader.spec.ts`) stay in the repository but
+are listed in `test.exclude` in `vitest.config.ts`, each with the file that replaces it.
+
+Known bugs from [11](11-known-issues.md) are marked `it.fails('#N: …')`: the test describes the intended
+behaviour and is currently an expected failure. Once the bug is fixed the test turns red — switch it to `it`.
+
+Modules with module-level state (`scene-mapper.ts`, `state-mediator.ts`, `application.ts`) are re-imported
+per test via `vi.resetModules()` + `await import(...)` so state does not leak between tests.
+`tsc --noEmit -p .` only checks `src/`, so it does not type-check the specs in `test/`.
 
 **Why** mostly unit tests with `vi.mock`: every block talks to Pixi/DOM/Inversify through a small facade
 (`application()`, `InjectorProvider`, `ContainerManager`), so those facades are the natural mocking seams.
 
-**Caveats:** `src/boot/gameLoader.spec.ts` mocks `'../src/boot/injector.ts'` and
+**Caveats:** the excluded `src/boot/gameLoader.spec.ts` mocks `'../src/boot/injector.ts'` and
 `'../src/boot/scene-mapper'` — paths relative to `test/`, not to `src/boot/`, so the mocks do not apply;
-it also references an undefined `initializeGameModule`. `test/test-SceneWrapper.spec.ts` imports from a
-broken absolute path (`..//mnt/data/pixi_extracted/boot/scene-loader`). Specs that import `vitest` will
-fail under `npm test` (Jest).
+it also references an undefined `initializeGameModule` (one of the `tsc` errors). Specs that import
+`vitest` will fail under `npm test` (Jest).

@@ -35,7 +35,7 @@
 |---|---|---|
 | 15 | CLI: неправильний шлях до конфігу Vite, невикористаний `GameModule`, назви `pxc`/`pxf`, налагоджувальні логи, вхідний модуль виконується в Node. | [10](10-cli-build-tests.md) |
 | 16 | `tsup.config.ts` посилається на неіснуючий `src/vite`. | [10](10-cli-build-tests.md) |
-| 17 | Змішування Jest і Vitest; некоректні шляхи моків у `gameLoader.spec.ts`; зламаний імпорт у `test-SceneWrapper.spec.ts`. | [10](10-cli-build-tests.md) |
+| 17 | Змішування Jest і Vitest; старі зламані спеки (`gameLoader.spec.ts`, `test-*.spec.ts` з імпортами `..//mnt/data/...`) виключені у `vitest.config.ts` і замінені спеками в `test/unit/`, але досі лежать у репозиторії. | [10](10-cli-build-tests.md) |
 
 ## Рекомендовані наступні кроки
 
